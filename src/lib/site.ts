@@ -78,23 +78,32 @@ export const nav = [
   { label: "Journal", href: "/journal" },
 ] as const;
 
-/** Shared placeholder photography (Unsplash). Swap for client photos later. */
+/** Placeholder photography (Unsplash) for home/lifestyle imagery. Swap for client photos later. */
 export const photos = {
-  heroLiving: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6",
   sunsetField: "https://images.unsplash.com/photo-1500382017468-9049fed747ef",
-  warmLiving: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
   softLiving: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace",
-  brightLiving: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7",
-  leatherLiving: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83",
-  kitchen: "https://images.unsplash.com/photo-1556912173-3bb406ef7e77",
   kitchenWhite: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae",
   bohoLiving: "https://images.unsplash.com/photo-1631679706909-1844bbd07221",
-  diningNook: "https://images.unsplash.com/photo-1519710164239-da123dc03ef4",
   porchHome: "https://images.unsplash.com/photo-1570129477492-45c003edd2be",
-  sunsetHome: "https://images.unsplash.com/photo-1558036117-15d82a90b9b1",
-  brickHome: "https://images.unsplash.com/photo-1449844908441-8829872d2607",
-  keys: "https://images.unsplash.com/photo-1560518883-ce09059eeffa",
-  openPlan: "https://images.unsplash.com/photo-1600573472550-8090b5e0745e",
+} as const;
+
+/** Real Stateline office photography (public/images/office photos). */
+const officePhoto = (n: number) => `/images/office photos/Stateline-${n}.jpg`;
+export const office = {
+  hallwayBench: officePhoto(22),
+  lounge: officePhoto(27),
+  loungeWithSign: officePhoto(18),
+  frontDoors: officePhoto(20),
+  storefront: officePhoto(33),
+  storefrontStreet: officePhoto(21),
+  hangingSign: officePhoto(19),
+  conferenceRoom: officePhoto(25),
+  conferenceTable: officePhoto(10),
+  glassConference: officePhoto(23),
+  agentOffice: officePhoto(26),
+  agentDesk: officePhoto(5),
+  pmOffice: officePhoto(31),
+  workDesk: officePhoto(30),
 } as const;
 
 /** Build an optimized Unsplash URL at a given width. */

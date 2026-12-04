@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import ListingCard from "@/components/listings/ListingCard";
 import LeadForm from "@/components/forms/LeadForm";
 import { getRentals } from "@/lib/mls";
-import { photos, site } from "@/lib/site";
+import { office, photos, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Property Management",
@@ -112,6 +112,15 @@ export default async function PropertyManagementPage() {
             <div className="mt-8 space-y-1 text-sm">
               <p>Call <a href={site.pmPhoneHref} className="font-semibold text-teal-deep">{site.pmPhone}</a></p>
               <p>Email <a href={`mailto:${site.pmEmail}`} className="font-semibold text-teal-deep">{site.pmEmail}</a></p>
+            </div>
+            <div className="relative mt-10 hidden aspect-[4/3] overflow-hidden rounded-[2rem] lg:block">
+              <Image
+                src={office.pmOffice}
+                alt="Property management office at Stateline"
+                fill
+                sizes="40vw"
+                className="object-cover"
+              />
             </div>
           </Reveal>
           <Reveal delay={120} className="rounded-3xl bg-cream p-7 sm:p-10">

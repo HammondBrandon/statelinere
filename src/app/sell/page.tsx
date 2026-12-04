@@ -5,7 +5,7 @@ import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import LeadForm from "@/components/forms/LeadForm";
-import { photos, unsplash } from "@/lib/site";
+import { office, photos } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sell Your Home",
@@ -59,7 +59,13 @@ export default function SellPage() {
               intro="Tell us a little about your property and a local agent will send a personalized market analysis, usually within 24 hours. No pressure, no obligation."
             />
             <div className="relative mt-10 hidden aspect-[4/3] overflow-hidden rounded-[2rem] lg:block">
-              <Image src={unsplash(photos.sunsetHome, 1200)} alt="" fill sizes="40vw" className="object-cover" />
+              <Image
+                src={office.conferenceTable}
+                alt="Conference table at the Stateline office"
+                fill
+                sizes="40vw"
+                className="object-cover"
+              />
             </div>
           </Reveal>
           <Reveal delay={120} className="rounded-3xl bg-white p-7 shadow-lift sm:p-10">

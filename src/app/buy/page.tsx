@@ -6,7 +6,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import LeadForm from "@/components/forms/LeadForm";
-import { photos, unsplash } from "@/lib/site";
+import { office, photos } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Buying a Home in Georgia or Alabama",
@@ -88,7 +88,13 @@ export default function BuyPage() {
       <section className="bg-white py-24">
         <div className="container-x grid items-center gap-14 lg:grid-cols-2">
           <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[2rem]">
-            <Image src={unsplash(photos.brightLiving, 1400)} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+            <Image
+              src={office.agentDesk}
+              alt="An agent's desk at the Stateline office"
+              fill
+              sizes="(min-width:1024px) 50vw, 100vw"
+              className="object-cover"
+            />
           </Reveal>
           <Reveal delay={120}>
             <SectionHeading align="left" eyebrow="Let's get started" title="Talk With a" script="buyer's agent" />

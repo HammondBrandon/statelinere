@@ -4,7 +4,14 @@ import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
-import { photos, site, unsplash } from "@/lib/site";
+import { office, site } from "@/lib/site";
+
+const officeGallery = [
+  { src: office.loungeWithSign, alt: "Client lounge with leather sofas" },
+  { src: office.glassConference, alt: "Glass-walled conference room" },
+  { src: office.agentOffice, alt: "Agent office with a reclaimed wood wall" },
+  { src: office.workDesk, alt: "Private office desk" },
+];
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -28,7 +35,7 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <PageHero image={photos.warmLiving} eyebrow="About us" title="Stateline Realty Co." script="your neighbors in real estate" />
+      <PageHero image={office.storefront} eyebrow="About us" title="Stateline Realty Co." script="your neighbors in real estate" />
 
       <section className="bg-white py-24">
         <div className="container-x grid items-center gap-14 lg:grid-cols-2">
@@ -57,10 +64,22 @@ export default function AboutPage() {
           </Reveal>
           <Reveal delay={120} className="grid grid-cols-2 gap-4">
             <div className="relative aspect-[3/4] overflow-hidden rounded-3xl">
-              <Image src={unsplash(photos.leatherLiving, 900)} alt="" fill sizes="25vw" className="object-cover" />
+              <Image
+                src={office.hangingSign}
+                alt="Stateline Realty Co. and Stateline Property Management sign outside the office"
+                fill
+                sizes="(min-width:1024px) 25vw, 50vw"
+                className="object-cover"
+              />
             </div>
             <div className="relative mt-12 aspect-[3/4] overflow-hidden rounded-3xl">
-              <Image src={unsplash(photos.keys, 900)} alt="" fill sizes="25vw" className="object-cover" />
+              <Image
+                src={office.conferenceRoom}
+                alt="Conference room at the Stateline office"
+                fill
+                sizes="(min-width:1024px) 25vw, 50vw"
+                className="object-cover"
+              />
             </div>
           </Reveal>
         </div>
@@ -74,6 +93,40 @@ export default function AboutPage() {
               <p className="mt-3 leading-relaxed">{d}</p>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* ── Visit the office ─────────────────────────────────────────── */}
+      <section className="bg-white pt-24">
+        <div className="container-x">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Visit the office"
+              title="Come Sit a Spell"
+              script="the coffee's on"
+              intro={
+                <p>
+                  Stop by {site.address.street} in {site.address.city}. Whether you&apos;re buying, selling,
+                  renting, or just have a question, there&apos;s always a seat for you.
+                </p>
+              }
+            />
+          </Reveal>
+          <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {officeGallery.map((g, i) => (
+              <Reveal key={g.src} delay={i * 80} className={i % 2 ? "lg:mt-12" : ""}>
+                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
+                  <Image
+                    src={g.src}
+                    alt={g.alt}
+                    fill
+                    sizes="(min-width:1024px) 25vw, 50vw"
+                    className="object-cover transition-transform duration-700 hover:scale-105"
+                  />
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 

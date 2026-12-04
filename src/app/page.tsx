@@ -19,7 +19,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { getFeaturedListings, getRentals } from "@/lib/mls";
-import { photos, serviceAreas, site, unsplash } from "@/lib/site";
+import { office, photos, serviceAreas, site, unsplash } from "@/lib/site";
 import { posts, formatPostDate } from "@/lib/journal";
 
 export const revalidate = 300;
@@ -72,7 +72,7 @@ export default async function HomePage() {
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden">
         <Image
-          src={unsplash(photos.heroLiving, 2400)}
+          src={office.hallwayBench}
           alt=""
           fill
           preload
@@ -162,7 +162,13 @@ export default async function HomePage() {
         <div className="container-x grid items-center gap-14 lg:grid-cols-2">
           <Reveal className="relative">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem]">
-              <Image src={unsplash(photos.warmLiving, 1400)} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+              <Image
+                src={office.frontDoors}
+                alt="The front doors of the Stateline Realty Co. office"
+                fill
+                sizes="(min-width:1024px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
             <div className="absolute -bottom-8 -right-4 hidden w-56 rounded-3xl bg-white p-6 shadow-lift sm:block lg:-right-10">
               <Image src="/brand/stateline-realty-co.png" alt="" width={389} height={478} className="mx-auto h-24 w-auto" />

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { photos, unsplash } from "@/lib/site";
+import { office, photos, unsplash } from "@/lib/site";
 import Reveal from "@/components/ui/Reveal";
 
 /** Ambience's signature "How can we help?" — big photo tiles with centered labels. */
@@ -8,7 +8,7 @@ const tiles = [
   { label: "Find a Home", script: "across two states", href: "/properties", image: photos.softLiving },
   { label: "Sell Your Home", script: "for top dollar", href: "/sell", image: photos.kitchenWhite },
   { label: "Property Management", script: "for owners & renters", href: "/property-management", image: photos.bohoLiving },
-  { label: "Let's Connect", script: "we're right here", href: "/contact", image: photos.diningNook },
+  { label: "Let's Connect", script: "we're right here", href: "/contact", image: office.lounge },
 ];
 
 export default function PhotoTiles() {

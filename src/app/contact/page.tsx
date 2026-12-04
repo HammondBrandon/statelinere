@@ -3,7 +3,7 @@ import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import LeadForm from "@/components/forms/LeadForm";
 import { LEAD_TOPICS } from "@/lib/lead-schema";
-import { photos, site } from "@/lib/site";
+import { office, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PageHero short image={photos.diningNook} eyebrow="Contact" title="Let's Connect" script="we'd love to hear from you" />
+      <PageHero short image={office.storefrontStreet} eyebrow="Contact" title="Let's Connect" script="we'd love to hear from you" />
 
       <section className="bg-cream py-24">
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.4fr]">
