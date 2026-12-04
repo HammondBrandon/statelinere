@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import QuickSearch from "@/components/home/QuickSearch";
 import PhotoTiles from "@/components/home/PhotoTiles";
+import HeroVideo from "@/components/home/HeroVideo";
 import ListingCard from "@/components/listings/ListingCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
@@ -78,6 +79,7 @@ export default async function HomePage() {
           sizes="100vw"
           className="-z-10 object-cover"
         />
+        <HeroVideo />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/35 to-black/55" />
         <div className="container-x pt-28 pb-24 text-center text-white">
           <p className="eyebrow text-white/85 animate-fade-up">Georgia · Alabama · Home</p>
