@@ -30,6 +30,7 @@ import {
   searchProperty,
 } from "../gamls/rets-client";
 import { parseKeyword } from "../gamls/keyword";
+import { serviceAreas } from "../../site";
 
 /**
  * Stateline's GAMLS office code (ListOffice). Flags "Stateline Listing" badges,
@@ -67,10 +68,18 @@ function classFor(p: ListingSearch): GamlsClass {
 /** Only digits survive into numeric DMQL clauses. */
 const int = (n: number | undefined) => (n && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 
-function baseClauses(p: ListingSearch, officeId: string, lookup: boolean): string[] {
-  // MlsStatus takes lookup codes: A=Active, N=New, B=Back On Market, U=Under Contract.
-  // An exact address / MLS# lookup also shows under-contract homes (as on Journey).
-  const c = [lookup ? "(MlsStatus=|A,N,U,B)" : "(MlsStatus=|A,N,B)"];
+/**
+ * Default search area, as on Journey: with no keyword, results stay inside
+ * Stateline's market counties. Any keyword (city, ZIP, address, MLS#)
+ * overrides the boundary automatically.
+ */
+const DEFAULT_COUNTIES = [...serviceAreas.GA.counties, ...serviceAreas.AL.counties];
+
+function baseClauses(p: ListingSearch, officeId: string, lookup: boolean, hasKeyword: boolean): string[] {
+  // Same status logic as Journey. MlsStatus takes lookup codes:
+  // A=Active, N=New, U=Under Contract, B=Back On Market. A normal search shows
+  // Active + New; an exact address / MLS# lookup also shows U and B.
+  const c = [lookup ? "(MlsStatus=|A,N,U,B)" : "(MlsStatus=|A,N)"];
   const min = int(p.minPrice);
   const max = int(p.maxPrice);
   if (min && max) c.push(`(ListPrice=${min}-${max})`);
@@ -80,6 +89,8 @@ function baseClauses(p: ListingSearch, officeId: string, lookup: boolean): strin
   // GAMLS has BathroomsFull (no total) — close enough for a "2+ baths" filter.
   if (int(p.baths)) c.push(`(BathroomsFull=${int(p.baths)}+)`);
   if (p.statelineOnly) c.push(`(ListOffice=${officeId})`);
+  // Boundary only when there's no keyword and we're not already narrowed to our office.
+  else if (!hasKeyword && DEFAULT_COUNTIES.length) c.push(`(CountyOrParish=|${DEFAULT_COUNTIES.join(",")})`);
   return c;
 }
 
@@ -243,6 +254,8 @@ export const gamlsProvider: MlsProvider = {
     const pageSize = Math.max(1, params.pageSize ?? 24);
     const keyword = params.q?.trim() ? parseKeyword(params.q) : null;
     const lookup = Boolean(keyword?.lookup);
+    // Input that sanitizes to nothing (e.g. only symbols) matches nothing, as on Journey.
+    if (keyword && !keyword.candidates.length) return { listings: [], total: 0 };
 
     // An address or MLS# with no type chosen: check each class until one has it.
     const classes: GamlsClass[] =
@@ -255,8 +268,9 @@ export const gamlsProvider: MlsProvider = {
     // Townhome vs. condo live inside RESI under PropertySubType values that
     // vary; filter those in memory over a larger batch.
     const subTypeFilter = params.type === "Townhome" || params.type === "Condo";
-    const base = baseClauses(params, officeId, lookup);
-    const stateClause = params.state ? `(StateOrProvince=${params.state})` : undefined;
+    const base = baseClauses(params, officeId, lookup, Boolean(keyword));
+    // An address / MLS# names one property: don't let the GA/AL toggle hide it.
+    const stateClause = params.state && !lookup ? `(StateOrProvince=${params.state})` : undefined;
 
     // A typed keyword can mean a ZIP, MLS#, address, city, county or street.
     // Try each interpretation (most specific first) until one finds something.
@@ -272,7 +286,7 @@ export const gamlsProvider: MlsProvider = {
       });
       let listings = records.map((r) => recordToListing(r, cls)).filter((l): l is Listing => l !== null);
       if (!memory) return { listings, total: totalCount };
-      const inMemory: ListingSearch = { state: params.state, type: params.type };
+      const inMemory: ListingSearch = { state: lookup ? undefined : params.state, type: params.type };
       listings = listings.filter((l) => matchesSearch(l, inMemory));
       return { listings: listings.slice((page - 1) * pageSize, page * pageSize), total: listings.length };
     };

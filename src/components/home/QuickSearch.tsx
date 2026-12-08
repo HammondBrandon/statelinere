@@ -49,14 +49,14 @@ export default function QuickSearch() {
         onSubmit={submit}
         className="flex flex-col gap-2 rounded-2xl rounded-tl-none bg-white p-2.5 shadow-lift sm:flex-row sm:items-center"
       >
-        <label htmlFor="hero-q" className="sr-only">City, ZIP, or address</label>
+        <label htmlFor="hero-q" className="sr-only">City, ZIP, address, or MLS#</label>
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
           <input
             id="hero-q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="City, ZIP, county, or address"
+            placeholder="City, ZIP, address, or MLS#"
             className="w-full rounded-xl bg-transparent py-3.5 pl-11 pr-4 text-ink placeholder:text-ink-muted outline-none focus:bg-cream"
           />
         </div>

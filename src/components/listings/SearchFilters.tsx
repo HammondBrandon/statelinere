@@ -70,13 +70,13 @@ export default function SearchFilters({ total, canSort = true }: { total: number
             update({ q: q.trim() || null });
           }}
         >
-          <label htmlFor="listing-q" className="sr-only">City, ZIP, county, or address</label>
+          <label htmlFor="listing-q" className="sr-only">City, ZIP, address, or MLS#</label>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
           <input
             id="listing-q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="City, ZIP, county, or address"
+            placeholder="City, ZIP, address, or MLS#"
             className="field !rounded-full !pl-11 !pr-28"
           />
           <button type="submit" className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-sun px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink hover:bg-sun-deep">

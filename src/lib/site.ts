@@ -58,6 +58,8 @@ export const serviceAreas = {
     image:
       "https://images.unsplash.com/photo-1558036117-15d82a90b9b1",
     towns: ["Columbus", "LaGrange", "West Point", "Carrollton", "Tallapoosa", "Bremen"],
+    /** Counties for the default MLS search area. Must match GAMLS CountyOrParish values. */
+    counties: ["Muscogee", "Harris", "Troup", "Heard", "Carroll", "Haralson"],
   },
   AL: {
     label: "Alabama",
@@ -66,6 +68,7 @@ export const serviceAreas = {
     image:
       "https://images.unsplash.com/photo-1500382017468-9049fed747ef",
     towns: ["Phenix City", "Valley", "Lanett", "Heflin", "Roanoke", "Auburn"],
+    counties: ["Russell", "Lee", "Chambers", "Randolph", "Cleburne"],
   },
 } as const;
 
