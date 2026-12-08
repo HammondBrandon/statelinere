@@ -6,8 +6,9 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import ListingCard from "@/components/listings/ListingCard";
+import MlsDisclaimer from "@/components/listings/MlsDisclaimer";
 import LeadForm from "@/components/forms/LeadForm";
-import { getRentals } from "@/lib/mls";
+import { getRentals, liveSources } from "@/lib/mls";
 import { office, photos, site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ const residentLinks = [
 
 export default async function PropertyManagementPage() {
   const rentals = await getRentals(6);
+  const mlsSources = liveSources(rentals);
 
   return (
     <>
@@ -96,6 +98,11 @@ export default async function PropertyManagementPage() {
           <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {rentals.map((l) => <ListingCard key={l.id} listing={l} />)}
           </div>
+          {mlsSources.length > 0 && (
+            <div className="mt-10">
+              <MlsDisclaimer sources={mlsSources} />
+            </div>
+          )}
         </div>
       </section>
 

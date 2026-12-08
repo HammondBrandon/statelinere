@@ -28,7 +28,7 @@ All listing data goes through `src/lib/mls/index.ts`:
 
 | Feed | File | Status |
 |---|---|---|
-| Georgia MLS (RETS) | `src/lib/mls/providers/gamls.ts` | stub: port Journey Realty's `rets-client.ts` |
+| Georgia MLS (RETS) | `src/lib/mls/providers/gamls.ts` + `src/lib/mls/gamls/` | **live** once `GAMLS_RETS_*` env vars are set |
 | Alabama MLS (RESO Web API) | `src/lib/mls/providers/alabama.ts` | stub: awaiting vendor/endpoint |
 | Sample data | `src/lib/mls/sample-data.ts` | used while neither feed is configured |
 

@@ -41,7 +41,7 @@ export default function PhotoGallery({ photos, alt }: { photos: string[]; alt: s
           className="relative aspect-[4/3] md:aspect-auto md:col-span-2 md:row-span-2 overflow-hidden"
           aria-label="Open photo 1"
         >
-          <Image src={unsplash(photos[0], 1600)} alt={alt} fill preload sizes="(min-width:768px) 50vw, 100vw" className="object-cover hover:scale-[1.02] transition-transform duration-700" />
+          <Image src={unsplash(photos[0], 1600)} alt={alt} fill preload unoptimized={photos[0].startsWith("/api/")} sizes="(min-width:768px) 50vw, 100vw" className="object-cover hover:scale-[1.02] transition-transform duration-700" />
         </button>
         {side.map((p, i) => (
           <button

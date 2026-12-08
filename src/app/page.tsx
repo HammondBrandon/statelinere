@@ -15,10 +15,11 @@ import QuickSearch from "@/components/home/QuickSearch";
 import PhotoTiles from "@/components/home/PhotoTiles";
 import HeroVideo from "@/components/home/HeroVideo";
 import ListingCard from "@/components/listings/ListingCard";
+import MlsDisclaimer from "@/components/listings/MlsDisclaimer";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
-import { getFeaturedListings, getRentals } from "@/lib/mls";
+import { getFeaturedListings, getRentals, liveSources } from "@/lib/mls";
 import { office, photos, serviceAreas, site, unsplash } from "@/lib/site";
 import { posts, formatPostDate } from "@/lib/journal";
 
@@ -66,6 +67,7 @@ const testimonials = [
 
 export default async function HomePage() {
   const [featured, rentals] = await Promise.all([getFeaturedListings(6), getRentals(3)]);
+  const mlsSources = liveSources([...featured, ...rentals]);
 
   return (
     <>
@@ -124,6 +126,11 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </div>
+          {mlsSources.length > 0 && (
+            <div className="mt-10">
+              <MlsDisclaimer sources={mlsSources} />
+            </div>
+          )}
         </div>
       </section>
 

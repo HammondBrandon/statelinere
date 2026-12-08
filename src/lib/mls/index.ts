@@ -5,6 +5,7 @@
  * to a feed directly. Configured feeds (GAMLS, Alabama MLS) are queried in
  * parallel and merged; if neither is configured yet, sample data is used.
  */
+import { cache } from "react";
 import type {
   Listing,
   ListingSearch,
@@ -70,8 +71,16 @@ export async function searchListings(params: ListingSearch): Promise<ListingSear
   };
 }
 
-/** id format: `${source}-${mlsNumber}` e.g. "gamls-10234567" */
-export async function getListing(id: string): Promise<Listing | null> {
+/** MLS feeds behind a set of listings (sample data excluded) — drives IDX disclaimers. */
+export function liveSources(listings: Listing[]): MlsSource[] {
+  return [...new Set(listings.map((l) => l.source))].filter((s) => s !== "SAMPLE");
+}
+
+/**
+ * id format: `${source}-${mlsNumber}` e.g. "gamls-10234567".
+ * Wrapped in React cache() so generateMetadata and the page share one lookup.
+ */
+export const getListing = cache(async function getListing(id: string): Promise<Listing | null> {
   const dash = id.indexOf("-");
   if (dash < 1) return null;
   const source = id.slice(0, dash).toUpperCase();
@@ -84,20 +93,36 @@ export async function getListing(id: string): Promise<Listing | null> {
     console.error(`[mls] ${source} lookup failed`, err);
     return null;
   }
+});
+
+/**
+ * Stateline's own listings first, topped up with the newest from the feeds.
+ * On live feeds "ours" is a separate office-filtered query, since the
+ * brokerage's listings won't reliably appear in the first page of a market-wide search.
+ */
+async function oursFirst(base: ListingSearch, limit: number): Promise<Listing[]> {
+  const [ours, all] = await Promise.all([
+    searchListings({ ...base, statelineOnly: true, pageSize: limit }),
+    searchListings({ ...base, pageSize: Math.max(limit * 2, 24) }),
+  ]);
+  const live = (l: Listing) => l.status === "Active" || l.status === "Coming Soon";
+  const picked = ours.listings.filter(live);
+  const ids = new Set(picked.map((l) => l.id));
+  for (const l of all.listings) {
+    if (picked.length >= limit) break;
+    if (live(l) && !ids.has(l.id)) picked.push(l);
+  }
+  return picked.slice(0, limit);
 }
 
 /** Homepage grid: Stateline's own active sale listings first, then newest. */
-export async function getFeaturedListings(limit = 6): Promise<Listing[]> {
-  const { listings } = await searchListings({ transaction: "sale", pageSize: 40 });
-  const active = listings.filter((l) => l.status === "Active" || l.status === "Coming Soon");
-  const ours = active.filter((l) => l.isStatelineListing);
-  const rest = active.filter((l) => !l.isStatelineListing);
-  return [...ours, ...rest].slice(0, limit);
+export function getFeaturedListings(limit = 6): Promise<Listing[]> {
+  return oursFirst({ transaction: "sale" }, limit);
 }
 
-export async function getRentals(limit = 6): Promise<Listing[]> {
-  const { listings } = await searchListings({ transaction: "rent", pageSize: limit });
-  return listings;
+/** Property-management page: rentals Stateline manages first, then others. */
+export function getRentals(limit = 6): Promise<Listing[]> {
+  return oursFirst({ transaction: "rent" }, limit);
 }
 
 export async function getSimilarListings(listing: Listing, limit = 3): Promise<Listing[]> {

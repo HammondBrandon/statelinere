@@ -153,7 +153,11 @@ export default async function ListingPage({ params }: PageProps<"/properties/[id
 
             <div className="mt-12">
               <MlsDisclaimer sources={[l.source]} />
-              {l.listOffice && <p className="mt-3 text-xs text-ink-muted">Listing courtesy of {l.listOffice}.</p>}
+              {(l.listOffice || l.listAgent) && (
+                <p className="mt-3 text-xs text-ink-muted">
+                  Listing courtesy of {[l.listAgent?.name, l.listOffice].filter(Boolean).join(", ").replace(/\.$/, "")}.
+                </p>
+              )}
             </div>
           </div>
 
@@ -163,7 +167,10 @@ export default async function ListingPage({ params }: PageProps<"/properties/[id
               <p className="eyebrow text-teal-deep">{isRent ? "Interested in renting?" : "Schedule a tour"}</p>
               <p className="mt-2 font-display text-3xl uppercase tracking-wide text-ink">Ask About This Home</p>
               <div className="mt-5 space-y-2 border-y border-line py-5 text-sm">
-                <p className="font-semibold text-ink">{l.listAgent?.name ?? site.name}</p>
+                <p className="font-semibold text-ink">
+                  {/* Another brokerage's agent never appears next to our phone number. */}
+                  {(l.isStatelineListing && l.listAgent?.name) || site.name}
+                </p>
                 <a href={isRent ? site.pmPhoneHref : site.phoneHref} className="flex items-center gap-2 hover:text-teal-deep">
                   <Phone className="h-4 w-4 text-teal" aria-hidden /> {isRent ? site.pmPhone : site.phone}
                 </a>

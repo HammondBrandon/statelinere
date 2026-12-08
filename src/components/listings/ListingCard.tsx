@@ -31,6 +31,8 @@ export default function ListingCard({ listing, priority = false }: { listing: Li
             sizes="(min-width:1280px) 400px, (min-width:768px) 50vw, 100vw"
             className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             preload={priority}
+            // MLS cover photos come through a redirect route; the CDN serves them pre-sized.
+            unoptimized={cover.startsWith("/api/")}
           />
         )}
         <div className="absolute left-4 top-4 flex flex-wrap gap-2">

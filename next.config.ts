@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       // photography + MLS photo hosts once the feeds are approved.
       // Query strings allowed so we can request pre-sized originals (?w=).
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" },
+      // Georgia MLS listing photos (public CDN returned by the RETS Media resource).
+      { protocol: "https", hostname: "gamls-assets.cdn-connectmls.com" },
     ],
   },
 };
