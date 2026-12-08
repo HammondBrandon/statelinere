@@ -22,6 +22,7 @@ import {
   type GamlsClass,
   type RetsRecord,
   SELECT_DETAIL,
+  getBatchCoverPhotos,
   getListingPhotos,
   isGamlsConfigured,
   isGarbageAgentName,
@@ -38,8 +39,12 @@ import { parseKeyword } from "../gamls/keyword";
 const DEFAULT_OFFICE_ID = "SLRC01";
 const OFFICE_ID = () => process.env.GAMLS_OFFICE_ID?.trim() || DEFAULT_OFFICE_ID;
 
-/** Hard cap on rows pulled per query, to stay friendly with the server. */
-const MAX_ROWS = 200;
+/**
+ * Rows pulled when a filter has to run in memory (townhome/condo inside the
+ * RESI class, or a state filter the server rejects). Those searches paginate
+ * over this batch instead of using server-side offsets.
+ */
+const MEMORY_BATCH = 200;
 
 // ─── Search → DMQL2 ──────────────────────────────────────────────────────────
 
@@ -62,9 +67,10 @@ function classFor(p: ListingSearch): GamlsClass {
 /** Only digits survive into numeric DMQL clauses. */
 const int = (n: number | undefined) => (n && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 
-function baseClauses(p: ListingSearch, officeId: string): string[] {
+function baseClauses(p: ListingSearch, officeId: string, lookup: boolean): string[] {
   // MlsStatus takes lookup codes: A=Active, N=New, B=Back On Market, U=Under Contract.
-  const c = ["(MlsStatus=|A,N,B)"];
+  // An exact address / MLS# lookup also shows under-contract homes (as on Journey).
+  const c = [lookup ? "(MlsStatus=|A,N,U,B)" : "(MlsStatus=|A,N,B)"];
   const min = int(p.minPrice);
   const max = int(p.maxPrice);
   if (min && max) c.push(`(ListPrice=${min}-${max})`);
@@ -223,42 +229,83 @@ export const gamlsProvider: MlsProvider = {
   label: "Georgia MLS",
   isConfigured: isGamlsConfigured,
 
+  /**
+   * Server-side pagination, as on Journey: each page is one RETS query with
+   * Limit = pageSize and Offset = (page - 1) * pageSize + 1, and the total
+   * comes from the server's COUNT. Only the current page's cover photos are
+   * looked up.
+   */
   async search(params) {
     const officeId = OFFICE_ID();
     if (params.statelineOnly && !officeId) return { listings: [], total: 0 };
 
-    const cls = classFor(params);
-    const limit = Math.min(MAX_ROWS, Math.max(1, (params.page ?? 1) * (params.pageSize ?? 12)));
-    const base = baseClauses(params, officeId);
+    const page = Math.max(1, params.page ?? 1);
+    const pageSize = Math.max(1, params.pageSize ?? 24);
+    const keyword = params.q?.trim() ? parseKeyword(params.q) : null;
+    const lookup = Boolean(keyword?.lookup);
+
+    // An address or MLS# with no type chosen: check each class until one has it.
+    const classes: GamlsClass[] =
+      lookup && !params.type
+        ? params.transaction === "rent"
+          ? ["RLSE", "COML"]
+          : ["RESI", "LAND", "COMS", "RINC", "FARM"]
+        : [classFor(params)];
+
+    // Townhome vs. condo live inside RESI under PropertySubType values that
+    // vary; filter those in memory over a larger batch.
+    const subTypeFilter = params.type === "Townhome" || params.type === "Condo";
+    const base = baseClauses(params, officeId, lookup);
+    const stateClause = params.state ? `(StateOrProvince=${params.state})` : undefined;
 
     // A typed keyword can mean a ZIP, MLS#, address, city, county or street.
     // Try each interpretation (most specific first) until one finds something.
-    const parsed = params.q?.trim() ? parseKeyword(params.q).candidates : [];
-    const keywordClauses: (string | undefined)[] = parsed.length ? parsed : [undefined];
+    const keywordClauses: (string | undefined)[] = keyword?.candidates.length ? keyword.candidates : [undefined];
+
+    const run = async (cls: GamlsClass, kw: string | undefined, withState: boolean, memory: boolean) => {
+      const query = [...base, withState ? stateClause : undefined, kw].filter(Boolean).join(",");
+      const { records, totalCount } = await searchProperty({
+        cls,
+        query,
+        limit: memory ? MEMORY_BATCH : pageSize,
+        offset: memory ? 1 : (page - 1) * pageSize + 1,
+      });
+      let listings = records.map((r) => recordToListing(r, cls)).filter((l): l is Listing => l !== null);
+      if (!memory) return { listings, total: totalCount };
+      const inMemory: ListingSearch = { state: params.state, type: params.type };
+      listings = listings.filter((l) => matchesSearch(l, inMemory));
+      return { listings: listings.slice((page - 1) * pageSize, page * pageSize), total: listings.length };
+    };
 
     let lastError: unknown;
     let anyOk = false;
-    for (const kw of keywordClauses) {
-      try {
-        const { records, totalCount } = await searchProperty({
-          cls,
-          query: [...base, kw].filter(Boolean).join(","),
-          limit,
-        });
-        anyOk = true;
-        if (!records.length && kw !== keywordClauses.at(-1)) continue;
+    for (const cls of classes) {
+      for (const kw of keywordClauses) {
+        try {
+          let result: { listings: Listing[]; total: number };
+          try {
+            result = await run(cls, kw, Boolean(stateClause), subTypeFilter);
+          } catch (err) {
+            // State filter rejected by the server: fall back to filtering in memory.
+            if (!stateClause) throw err;
+            console.warn("[gamls] StateOrProvince filter rejected; filtering in memory.", err);
+            result = await run(cls, kw, false, true);
+          }
+          anyOk = true;
+          if (!result.listings.length) continue;
 
-        // Fine-grain filters the DMQL can't express reliably (state, townhome vs.
-        // condo inside RESI) run in memory on the mapped rows.
-        const rest: ListingSearch = { ...params, q: undefined, statelineOnly: undefined };
-        const listings = records
-          .map((r) => recordToListing(r, cls))
-          .filter((l): l is Listing => l !== null && matchesSearch(l, rest));
-        const filteredOut = records.length - listings.length;
-        return { listings, total: Math.max(listings.length, totalCount - filteredOut) };
-      } catch (err) {
-        lastError = err;
-        console.warn(`[gamls] keyword candidate failed: ${kw}`, err);
+          // Resolve this page's cover photos up front (cached 5 min). Cards
+          // without one keep the redirect-route URL as a fallback.
+          const covers = await getBatchCoverPhotos(result.listings.map((l) => l.mlsNumber));
+          result.listings = result.listings.map((l) => {
+            const cover = covers.get(l.mlsNumber);
+            return cover ? { ...l, photos: [cover] } : l;
+          });
+          return result;
+        } catch (err) {
+          lastError = err;
+          console.warn(`[gamls] search failed (class ${cls}, keyword ${kw ?? "none"})`, err);
+        }
       }
     }
     if (!anyOk && lastError) throw lastError;

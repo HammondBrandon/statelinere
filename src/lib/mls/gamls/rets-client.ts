@@ -349,12 +349,20 @@ export async function searchProperty(opts: {
   cls: GamlsClass;
   query: string;
   select?: string;
+  /** Rows per page (RETS Limit). */
   limit?: number;
+  /** 1-based row offset (RETS Offset) — page N starts at (N-1) * limit + 1. */
   offset?: number;
 }): Promise<PropertySearchResult> {
   const { cls, query, limit = 24, offset = 1 } = opts;
   const select = opts.select ?? SELECT_SUMMARY;
-  const rejectKey = `${cls}:${select === SELECT_SUMMARY ? "summary" : "detail"}`;
+  /**
+   * GAMLS quirk (found on Journey Realty): (ListOffice=...) is only accepted
+   * with StandardNames=0. With StandardNames=1 the server answers 20200
+   * "Unknown Query Field". Office queries therefore run with StandardNames=0.
+   */
+  const standardNames = /\bListOffice=/.test(query) ? 0 : 1;
+  const rejectKey = `${standardNames}:${cls}:${select === SELECT_SUMMARY ? "summary" : "detail"}`;
 
   const build = (sel: string | undefined) => {
     const qs = new URLSearchParams({
@@ -362,7 +370,7 @@ export async function searchProperty(opts: {
       Class: cls,
       QueryType: "DMQL2",
       Format: "COMPACT-DECODED",
-      StandardNames: "1",
+      StandardNames: String(standardNames),
       Query: query,
       Count: "1",
       Limit: String(limit),
@@ -454,6 +462,25 @@ export async function getListingPhotos(listingId: string): Promise<GamlsPhoto[]>
     console.error(`[gamls] photo lookup failed for ${listingId}`, err);
     return [];
   }
+}
+
+/**
+ * Cover photo URL for each listing, resolved before the page renders (as on
+ * Journey). GAMLS caps concurrent requests per session, so lookups run in
+ * chunks; results are cached for 5 minutes, so repeat page views are instant.
+ */
+const PHOTO_CONCURRENCY = 4;
+
+export async function getBatchCoverPhotos(listingIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (let i = 0; i < listingIds.length; i += PHOTO_CONCURRENCY) {
+    const chunk = listingIds.slice(i, i + PHOTO_CONCURRENCY);
+    const settled = await Promise.allSettled(chunk.map((id) => getListingPhotos(id)));
+    settled.forEach((r, j) => {
+      if (r.status === "fulfilled" && r.value[0]) out.set(chunk[j], r.value[0].url);
+    });
+  }
+  return out;
 }
 
 // ─── Agents (Agent:Member) ───────────────────────────────────────────────────

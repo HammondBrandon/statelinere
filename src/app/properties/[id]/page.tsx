@@ -10,6 +10,9 @@ import MortgageEstimate from "@/components/listings/MortgageEstimate";
 import { getListing, getSimilarListings, formatPrice, formatAddressLine2 } from "@/lib/mls";
 import { site } from "@/lib/site";
 
+// Listing pages are cached for 5 minutes (as on Journey), then refreshed from the MLS.
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: PageProps<"/properties/[id]">): Promise<Metadata> {
   const { id } = await params;
   const l = await getListing(id);

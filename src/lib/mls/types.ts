@@ -128,6 +128,7 @@ export interface MlsProvider {
   label: string;
   /** Returns true when credentials are present in the environment */
   isConfigured(): boolean;
+  /** Returns the requested page (params.page / params.pageSize) and the total match count. */
   search(params: ListingSearch): Promise<{ listings: Listing[]; total: number }>;
   getByMlsNumber(mlsNumber: string): Promise<Listing | null>;
 }

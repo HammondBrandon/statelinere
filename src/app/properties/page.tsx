@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import PageHero from "@/components/ui/PageHero";
 import SearchFilters from "@/components/listings/SearchFilters";
 import ListingCard from "@/components/listings/ListingCard";
 import MlsDisclaimer from "@/components/listings/MlsDisclaimer";
+import Pagination from "@/components/listings/Pagination";
 import { searchListings, PROPERTY_TYPES, type ListingSearch, type PropertyType, type SortOption } from "@/lib/mls";
 import { photos } from "@/lib/site";
-import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
   title: "Homes for Sale & Rent in Georgia and Alabama",
@@ -15,9 +16,11 @@ export const metadata: Metadata = {
     "Search every Georgia MLS and Alabama MLS listing in one place: homes, land, farms, and rentals on both sides of the state line.",
 };
 
+// Never cached: search results come live from the MLS on every request (as on Journey).
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 12;
+/** Matches Journey; divides evenly into the 2- and 3-column grids. */
+const PAGE_SIZE = 24;
 
 function one(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
@@ -44,7 +47,7 @@ function parseSearch(sp: Record<string, string | string[] | undefined>): Listing
     sort: (["newest", "price-asc", "price-desc", "sqft-desc"] as SortOption[]).includes(sort as SortOption)
       ? (sort as SortOption)
       : "newest",
-    page: num(one(sp.page)) ?? 1,
+    page: Math.floor(num(one(sp.page)) ?? 1),
     pageSize: PAGE_SIZE,
   };
 }
@@ -66,6 +69,13 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
     return `/properties${s ? `?${s}` : ""}`;
   };
 
+  // Past the last page (e.g. an old link after listings sold): go to the last page.
+  // An empty page past the end carries no count, so ask page 1 for the total.
+  if (!result.listings.length && search.page! > 1) {
+    const first = await searchListings({ ...search, page: 1 });
+    redirect(pageHref(first.total > 0 ? first.totalPages : 1));
+  }
+
   return (
     <>
       <PageHero
@@ -79,7 +89,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
       <section className="bg-cream pb-24">
         <div className="container-x -mt-10 relative z-10">
           <Suspense>
-            <SearchFilters total={result.total} />
+            <SearchFilters total={result.total} canSort={result.isSample} />
           </Suspense>
 
           {result.listings.length ? (
@@ -98,23 +108,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
             </div>
           )}
 
-          {result.totalPages > 1 && (
-            <nav aria-label="Pagination" className="mt-12 flex flex-wrap justify-center gap-2">
-              {Array.from({ length: result.totalPages }, (_, i) => i + 1).map((p) => (
-                <Link
-                  key={p}
-                  href={pageHref(p)}
-                  aria-current={p === result.page ? "page" : undefined}
-                  className={cn(
-                    "flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-semibold",
-                    p === result.page ? "bg-teal text-white" : "bg-white text-ink hover:bg-sand",
-                  )}
-                >
-                  {p}
-                </Link>
-              ))}
-            </nav>
-          )}
+          <Pagination page={result.page} totalPages={result.totalPages} href={pageHref} />
 
           <div className="mt-14">
             <MlsDisclaimer sources={result.sources} />

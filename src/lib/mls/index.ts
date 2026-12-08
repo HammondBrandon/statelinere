@@ -6,6 +6,7 @@
  * parallel and merged; if neither is configured yet, sample data is used.
  */
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type {
   Listing,
   ListingSearch,
@@ -22,6 +23,9 @@ export * from "./types";
 
 const LIVE_PROVIDERS: MlsProvider[] = [gamlsProvider, alabamaProvider];
 
+/** Deepest row reachable when results from several feeds are merged. */
+const MAX_MERGE_ROWS = 480;
+
 function activeProviders(): MlsProvider[] {
   const live = LIVE_PROVIDERS.filter((p) => p.isConfigured());
   return live.length ? live : [sampleProvider];
@@ -34,10 +38,36 @@ export function providerLabel(source: MlsSource): string {
 export async function searchListings(params: ListingSearch): Promise<ListingSearchResult> {
   const providers = activeProviders();
   const page = Math.max(1, params.page ?? 1);
-  const pageSize = params.pageSize ?? 12;
+  const pageSize = params.pageSize ?? 24;
+  const isSample = providers[0] === sampleProvider;
 
-  // Ask each feed for enough rows to cover this page after merging.
-  const want = page * pageSize;
+  // One feed (GAMLS today): the feed paginates server-side, so a page costs
+  // one query no matter how deep the visitor goes.
+  if (providers.length === 1) {
+    const [p] = providers;
+    try {
+      const { listings, total } = await p.search({ ...params, page, pageSize });
+      return {
+        // RETS has no ORDER BY, so live results keep the feed's order (the
+        // sort control only shows on sample data).
+        listings,
+        total,
+        page,
+        pageSize,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+        sources: [p.source],
+        isSample,
+      };
+    } catch (err) {
+      console.error(`[mls] ${p.source} search failed`, err);
+      return { listings: [], total: 0, page, pageSize, totalPages: 1, sources: [p.source], isSample };
+    }
+  }
+
+  // Several feeds (once Alabama is live): ask each for the rows up to this
+  // page, merge, drop cross-listed duplicates, and slice. Bounded so deep
+  // pages don't pull huge batches.
+  const want = Math.min(page * pageSize, MAX_MERGE_ROWS);
   const settled = await Promise.allSettled(
     providers.map((p) => p.search({ ...params, page: 1, pageSize: want })),
   );
@@ -56,8 +86,8 @@ export async function searchListings(params: ListingSearch): Promise<ListingSear
   });
 
   const unique = sortListings(dedupeAcrossFeeds(merged), params.sort);
-  const removedDupes = merged.length - unique.length;
-  total = Math.max(unique.length, total - removedDupes);
+  total = Math.max(unique.length, total - (merged.length - unique.length));
+  const totalPages = Math.max(1, Math.ceil(Math.min(total, MAX_MERGE_ROWS) / pageSize));
   const start = (page - 1) * pageSize;
 
   return {
@@ -65,9 +95,9 @@ export async function searchListings(params: ListingSearch): Promise<ListingSear
     total,
     page,
     pageSize,
-    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    totalPages,
     sources,
-    isSample: providers[0] === sampleProvider,
+    isSample: false,
   };
 }
 
@@ -103,7 +133,7 @@ export const getListing = cache(async function getListing(id: string): Promise<L
 async function oursFirst(base: ListingSearch, limit: number): Promise<Listing[]> {
   const [ours, all] = await Promise.all([
     searchListings({ ...base, statelineOnly: true, pageSize: limit }),
-    searchListings({ ...base, pageSize: Math.max(limit * 2, 24) }),
+    searchListings({ ...base, pageSize: Math.max(limit * 2, 12) }),
   ]);
   const live = (l: Listing) => l.status === "Active" || l.status === "Coming Soon";
   const picked = ours.listings.filter(live);
@@ -115,15 +145,23 @@ async function oursFirst(base: ListingSearch, limit: number): Promise<Listing[]>
   return picked.slice(0, limit);
 }
 
-/** Homepage grid: Stateline's own active sale listings first, then newest. */
-export function getFeaturedListings(limit = 6): Promise<Listing[]> {
-  return oursFirst({ transaction: "sale" }, limit);
-}
+/**
+ * Homepage grid: Stateline's own active sale listings first, then newest.
+ * Cached for 5 minutes across visitors (as Journey's featured listings are),
+ * so homepage traffic doesn't turn into MLS queries.
+ */
+export const getFeaturedListings = unstable_cache(
+  (limit: number = 6) => oursFirst({ transaction: "sale" }, limit),
+  ["mls-featured-listings"],
+  { revalidate: 300 },
+);
 
-/** Property-management page: rentals Stateline manages first, then others. */
-export function getRentals(limit = 6): Promise<Listing[]> {
-  return oursFirst({ transaction: "rent" }, limit);
-}
+/** Rentals Stateline manages first, then others. Cached 5 minutes. */
+export const getRentals = unstable_cache(
+  (limit: number = 6) => oursFirst({ transaction: "rent" }, limit),
+  ["mls-rentals"],
+  { revalidate: 300 },
+);
 
 export async function getSimilarListings(listing: Listing, limit = 3): Promise<Listing[]> {
   const { listings } = await searchListings({

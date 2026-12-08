@@ -13,7 +13,7 @@ function money(n: number) {
   return n >= 1000000 ? `$${n / 1000000}M` : n >= 1000 ? `$${n / 1000}K` : `$${n}`;
 }
 
-export default function SearchFilters({ total }: { total: number }) {
+export default function SearchFilters({ total, canSort = true }: { total: number; canSort?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -175,6 +175,7 @@ export default function SearchFilters({ total }: { total: number }) {
               <X className="h-3.5 w-3.5" aria-hidden /> Clear
             </button>
           )}
+          {canSort && (<>
           <label htmlFor="sort" className="sr-only">Sort</label>
           <select
             id="sort"
@@ -187,6 +188,7 @@ export default function SearchFilters({ total }: { total: number }) {
             <option value="price-desc">Price: high to low</option>
             <option value="sqft-desc">Largest</option>
           </select>
+          </>)}
         </div>
       </div>
     </div>
