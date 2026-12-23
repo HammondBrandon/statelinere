@@ -1,13 +1,13 @@
 /**
- * Normalized listing model shared by every MLS feed.
+ * Normalized listing model shared by every listing source.
  *
- * Stateline pulls from two MLSes — Georgia MLS (GAMLS) and an Alabama MLS.
- * Each provider maps its raw fields into this shape, so the UI never needs
+ * Listings come from Georgia MLS (GAMLS), which also carries some Alabama
+ * homes near the line. A provider maps its raw fields into this shape, so the UI never needs
  * to know which feed a listing came from (except for the required
  * per-MLS attribution / disclaimer, which uses `source`).
  */
 
-export type MlsSource = "GAMLS" | "ALMLS" | "SAMPLE";
+export type MlsSource = "GAMLS" | "SAMPLE";
 
 export type StateCode = "GA" | "AL";
 

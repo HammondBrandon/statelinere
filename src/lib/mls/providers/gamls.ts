@@ -252,6 +252,7 @@ export const gamlsProvider: MlsProvider = {
 
     const page = Math.max(1, params.page ?? 1);
     const pageSize = Math.max(1, params.pageSize ?? 24);
+    const start = (page - 1) * pageSize;
     const keyword = params.q?.trim() ? parseKeyword(params.q) : null;
     const lookup = Boolean(keyword?.lookup);
     // Input that sanitizes to nothing (e.g. only symbols) matches nothing, as on Journey.
@@ -276,19 +277,19 @@ export const gamlsProvider: MlsProvider = {
     // Try each interpretation (most specific first) until one finds something.
     const keywordClauses: (string | undefined)[] = keyword?.candidates.length ? keyword.candidates : [undefined];
 
-    const run = async (cls: GamlsClass, kw: string | undefined, withState: boolean, memory: boolean) => {
+    const run = async (cls: GamlsClass, kw: string | undefined, withState: boolean, memory: boolean, from = start, size = pageSize) => {
       const query = [...base, withState ? stateClause : undefined, kw].filter(Boolean).join(",");
       const { records, totalCount } = await searchProperty({
         cls,
         query,
-        limit: memory ? MEMORY_BATCH : pageSize,
-        offset: memory ? 1 : (page - 1) * pageSize + 1,
+        limit: memory ? MEMORY_BATCH : size,
+        offset: memory ? 1 : from + 1,
       });
       let listings = records.map((r) => recordToListing(r, cls)).filter((l): l is Listing => l !== null);
       if (!memory) return { listings, total: totalCount };
       const inMemory: ListingSearch = { state: lookup ? undefined : params.state, type: params.type };
       listings = listings.filter((l) => matchesSearch(l, inMemory));
-      return { listings: listings.slice((page - 1) * pageSize, page * pageSize), total: listings.length };
+      return { listings: listings.slice(from, from + size), total: listings.length };
     };
 
     let lastError: unknown;
@@ -297,16 +298,28 @@ export const gamlsProvider: MlsProvider = {
       for (const kw of keywordClauses) {
         try {
           let result: { listings: Listing[]; total: number };
+          let withState = Boolean(stateClause);
+          let memory = subTypeFilter;
           try {
-            result = await run(cls, kw, Boolean(stateClause), subTypeFilter);
+            result = await run(cls, kw, withState, memory);
           } catch (err) {
             // State filter rejected by the server: fall back to filtering in memory.
             if (!stateClause) throw err;
             console.warn("[gamls] StateOrProvince filter rejected; filtering in memory.", err);
-            result = await run(cls, kw, false, true);
+            withState = false;
+            memory = true;
+            result = await run(cls, kw, withState, memory);
           }
           anyOk = true;
-          if (!result.listings.length) continue;
+          if (!result.listings.length) {
+            // Past the end of a keyword interpretation that does have matches:
+            // report its real total instead of falling through to the next one.
+            if (start > 0) {
+              const head = await run(cls, kw, withState, memory, 0, 1);
+              if (head.total > 0) return { listings: [], total: head.total };
+            }
+            continue;
+          }
 
           // Resolve this page's cover photos up front (cached 5 min). Cards
           // without one keep the redirect-route URL as a fallback.

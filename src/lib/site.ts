@@ -14,28 +14,32 @@ export const site = {
     "Stateline Realty Co. helps families buy, sell, and rent homes across Georgia and Alabama, with full-service property management for owners and investors.",
   url: "https://www.statelinerealtyco.com", // TODO: confirm domain
 
-  // TODO: confirm all contact details with client
-  phone: "(706) 555-0142",
-  phoneHref: "tel:+17065550142",
-  pmPhone: "(706) 555-0187",
-  pmPhoneHref: "tel:+17065550187",
-  email: "hello@statelinerealtyco.com",
-  pmEmail: "rentals@statelinerealtyco.com",
+  // Sales details are from statelinerealtyco.com; pm* (rentals) from statelinerentals.net.
+  phone: "(678) 257-5157",
+  phoneHref: "tel:+16782575157",
+  pmPhone: "(678) 257-5156",
+  pmPhoneHref: "tel:+16782575156",
+  email: "statelinerealtyco@gmail.com",
+  pmEmail: "statelinepropertymanagement@gmail.com",
   address: {
-    street: "100 Main Street",
-    city: "Your City",
+    street: "118 Wood Aly",
+    city: "Bowdon",
     state: "GA",
-    zip: "30000",
+    zip: "30108",
   },
+  // TODO: published for the rentals office only; confirm they apply to sales too.
   hours: [
-    { days: "Monday – Friday", time: "9:00 AM – 5:30 PM" },
-    { days: "Saturday", time: "By appointment" },
+    { days: "Monday – Friday", time: "9:00 AM – 5:00 PM" },
+    { days: "Saturday – Sunday", time: "Closed" },
   ],
 
   social: {
     facebook: "https://www.facebook.com/", // TODO
     instagram: "https://www.instagram.com/", // TODO
   },
+
+  /** AppFolio account that hosts the live rental listings (same feed as statelinerentals.net). */
+  appfolioHost: "statelinepropmgmt.appfolio.com",
 
   /** Tenant / owner portal links (e.g. AppFolio, Buildium, Rentvine). TODO */
   portals: {

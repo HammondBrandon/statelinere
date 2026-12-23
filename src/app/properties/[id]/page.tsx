@@ -63,7 +63,7 @@ export default async function ListingPage({ params }: PageProps<"/properties/[id
     <div className="bg-cream pt-24 pb-24">
       <div className="container-x">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 py-5 text-sm text-ink-muted">
-          <Link href={isRent ? "/properties?transaction=rent" : "/properties"} className="inline-flex items-center gap-1 hover:text-teal-deep">
+          <Link href={isRent ? "/rentals" : "/properties"} className="inline-flex items-center gap-1 hover:text-teal-deep">
             <ChevronLeft className="h-4 w-4" aria-hidden /> {isRent ? "Rentals" : "All properties"}
           </Link>
           <span aria-hidden>/</span>

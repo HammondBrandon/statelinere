@@ -1,9 +1,10 @@
 /**
- * PLACEHOLDER LISTINGS — used until the GAMLS and Alabama MLS feeds are approved.
+ * PLACEHOLDER LISTINGS — used until the GAMLS feed is configured.
  * Addresses, prices, and agents are fictional. Photos are Unsplash placeholders.
  * Delete this file (and the sample provider) once both feeds are live.
  */
 import type { Listing } from "./types";
+import { site } from "../site";
 
 const u = (id: string) => `https://images.unsplash.com/photo-${id}`;
 
@@ -43,8 +44,8 @@ const INT = {
 
 const agent = {
   name: "Stateline Agent",
-  phone: "(706) 555-0142",
-  email: "hello@statelinerealtyco.com",
+  phone: site.phone,
+  email: site.email,
   office: "Stateline Realty Co.",
 };
 

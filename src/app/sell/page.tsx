@@ -9,13 +9,13 @@ import { office, photos } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sell Your Home",
-  description: "List with Stateline Realty Co. Get a free home valuation, professional photography, and exposure in both the Georgia and Alabama MLS.",
+  description: "List with Stateline Realty Co. Get a free home valuation, professional photography, and exposure on the Georgia MLS.",
 };
 
 const pillars = [
-  { icon: LineChart, title: "Priced Right", text: "A detailed market analysis using real comps from both MLSes, not a guess from an algorithm." },
+  { icon: LineChart, title: "Priced Right", text: "A detailed market analysis using real local comps, not a guess from an algorithm." },
   { icon: Camera, title: "Beautifully Presented", text: "Professional photography, staging advice, and listing copy that make buyers stop scrolling." },
-  { icon: Megaphone, title: "Seen Everywhere", text: "Georgia MLS, Alabama MLS, Zillow, Realtor.com, social, and our own buyer network." },
+  { icon: Megaphone, title: "Seen Everywhere", text: "Georgia MLS, Zillow, Realtor.com, social, and our own buyer network." },
   { icon: Handshake, title: "Negotiated Hard", text: "We protect your bottom line through offers, inspections, appraisal, and closing." },
 ];
 

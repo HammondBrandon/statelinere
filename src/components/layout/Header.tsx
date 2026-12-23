@@ -41,7 +41,10 @@ export default function Header() {
     };
   }, [open]);
 
-  const isPm = pathname.startsWith("/property-management");
+  const isPm = /^\/(property-management|rentals)/.test(pathname);
+  const contact = isPm
+    ? { phone: site.pmPhone, phoneHref: site.pmPhoneHref, email: site.pmEmail }
+    : { phone: site.phone, phoneHref: site.phoneHref, email: site.email };
   const logoBase = isPm ? "stateline-property-management" : "stateline-realty-co";
 
   return (
@@ -86,14 +89,14 @@ export default function Header() {
 
         <div className="flex items-center gap-3">
           <a
-            href={site.phoneHref}
+            href={contact.phoneHref}
             className={cn(
               "hidden md:inline-flex items-center gap-2 text-sm font-medium",
               overHero ? "text-white/90 hover:text-white" : "text-ink-soft hover:text-teal-deep",
             )}
           >
             <Phone className="h-4 w-4" aria-hidden />
-            {site.phone}
+            {contact.phone}
           </a>
           <Link
             href="/contact"
@@ -140,8 +143,8 @@ export default function Header() {
             </Link>
           ))}
           <div className="mt-auto pt-8 space-y-2 text-sm">
-            <a href={site.phoneHref} className="block font-semibold text-teal-deep">{site.phone}</a>
-            <a href={`mailto:${site.email}`} className="block">{site.email}</a>
+            <a href={contact.phoneHref} className="block font-semibold text-teal-deep">{contact.phone}</a>
+            <a href={`mailto:${contact.email}`} className="block">{contact.email}</a>
           </div>
         </nav>
       </div>

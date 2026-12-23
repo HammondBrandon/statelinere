@@ -11,8 +11,8 @@ export default function MlsDisclaimer({ sources }: { sources: MlsSource[] }) {
   if (sources.includes("SAMPLE")) {
     return (
       <div className="rounded-2xl border border-dashed border-stone bg-cream p-5 text-xs leading-relaxed text-ink-muted">
-        <strong className="text-ink">Sample listings shown.</strong> Live Georgia MLS and Alabama MLS
-        listings will appear here once the IDX feeds are connected. Addresses, prices, and photos on
+        <strong className="text-ink">Sample listings shown.</strong> Live Georgia MLS listings will
+        appear here once the IDX feed is connected. Addresses, prices, and photos on
         this page are placeholders for design review only.
       </div>
     );
@@ -28,16 +28,6 @@ export default function MlsDisclaimer({ sources }: { sources: MlsSource[] }) {
             guaranteed. Listing data is provided for consumers&apos; personal, non-commercial use and
             may not be used for any purpose other than to identify prospective properties consumers
             may be interested in purchasing.
-          </p>
-        </div>
-      )}
-      {sources.includes("ALMLS") && (
-        <div className="rounded-2xl bg-cream p-5">
-          {/* TODO: replace with the Alabama MLS's required logo + disclaimer text */}
-          <p className="text-xs leading-relaxed text-ink-muted">
-            © {year} Alabama MLS. All rights reserved. Information deemed reliable but not
-            guaranteed. IDX information is provided exclusively for consumers&apos; personal,
-            non-commercial use.
           </p>
         </div>
       )}

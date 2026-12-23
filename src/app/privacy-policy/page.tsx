@@ -17,8 +17,8 @@ export default function PrivacyPage() {
         </p>
         <h2 className="font-display text-2xl uppercase tracking-wide pt-4">Listing data</h2>
         <p>
-          Property listings are provided through Internet Data Exchange (IDX) agreements with the
-          Georgia MLS and Alabama MLS for consumers&apos; personal, non-commercial use.
+          Property listings are provided through an Internet Data Exchange (IDX) agreement with the
+          Georgia MLS for consumers&apos; personal, non-commercial use.
         </p>
         <h2 className="font-display text-2xl uppercase tracking-wide pt-4">Contact</h2>
         <p>

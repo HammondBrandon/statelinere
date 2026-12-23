@@ -43,7 +43,7 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
-            <li><Link href="/properties?transaction=rent" className="hover:text-sun">Homes for Rent</Link></li>
+            <li><Link href="/rentals" className="hover:text-sun">Available Rentals</Link></li>
             <li><Link href="/sell#valuation" className="hover:text-sun">What&apos;s My Home Worth?</Link></li>
             <li><a href={site.portals.tenantPortal} className="hover:text-sun">Tenant Portal</a></li>
             <li><a href={site.portals.ownerPortal} className="hover:text-sun">Owner Portal</a></li>
@@ -60,7 +60,10 @@ export default function Footer() {
           <div className="mt-5 space-y-1 text-sm">
             <p>Sales <a href={site.phoneHref} className="text-white hover:text-sun">{site.phone}</a></p>
             <p>Rentals <a href={site.pmPhoneHref} className="text-white hover:text-sun">{site.pmPhone}</a></p>
+          </div>
+          <div className="mt-4 space-y-1 text-sm [overflow-wrap:anywhere]">
             <p><a href={`mailto:${site.email}`} className="text-white hover:text-sun">{site.email}</a></p>
+            <p><a href={`mailto:${site.pmEmail}`} className="text-white hover:text-sun">{site.pmEmail}</a></p>
           </div>
           <div className="mt-6 flex gap-4 text-sm">
             <a href={site.social.facebook} className="hover:text-sun" target="_blank" rel="noopener noreferrer">Facebook</a>

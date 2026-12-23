@@ -2,7 +2,7 @@ import type { MlsProvider } from "../types";
 import { SAMPLE_LISTINGS } from "../sample-data";
 import { matchesSearch, sortListings } from "../filter";
 
-/** Placeholder feed — active only while neither real MLS is configured. */
+/** Placeholder feed — active only while the real MLS feed is not configured. */
 export const sampleProvider: MlsProvider = {
   source: "SAMPLE",
   label: "Sample listings",

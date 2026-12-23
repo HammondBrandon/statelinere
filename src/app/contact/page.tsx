@@ -20,14 +20,15 @@ export default function ContactPage() {
           <div className="space-y-6">
             {[
               { icon: Phone, label: "Sales", value: site.phone, href: site.phoneHref },
-              { icon: Phone, label: "Property management", value: site.pmPhone, href: site.pmPhoneHref },
-              { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
+              { icon: Phone, label: "Rentals & property management", value: site.pmPhone, href: site.pmPhoneHref },
+              { icon: Mail, label: "Sales email", value: site.email, href: `mailto:${site.email}` },
+              { icon: Mail, label: "Rentals email", value: site.pmEmail, href: `mailto:${site.pmEmail}` },
             ].map((c) => (
               <a key={c.label} href={c.href} className="flex items-start gap-4 rounded-3xl bg-white p-6 ring-1 ring-line/60 hover:ring-teal">
-                <c.icon className="mt-0.5 h-5 w-5 text-teal" aria-hidden />
-                <span>
+                <c.icon className="mt-0.5 h-5 w-5 shrink-0 text-teal" aria-hidden />
+                <span className="min-w-0">
                   <span className="field-label !mb-1">{c.label}</span>
-                  <span className="font-semibold text-ink">{c.value}</span>
+                  <span className="font-semibold text-ink [overflow-wrap:anywhere]">{c.value}</span>
                 </span>
               </a>
             ))}

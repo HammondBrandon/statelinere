@@ -29,13 +29,17 @@ All listing data goes through `src/lib/mls/index.ts`:
 | Feed | File | Status |
 |---|---|---|
 | Georgia MLS (RETS) | `src/lib/mls/providers/gamls.ts` + `src/lib/mls/gamls/` | **live** once `GAMLS_RETS_*` env vars are set |
-| Alabama MLS (RESO Web API) | `src/lib/mls/providers/alabama.ts` | stub: awaiting vendor/endpoint |
-| Sample data | `src/lib/mls/sample-data.ts` | used while neither feed is configured |
+| Sample data | `src/lib/mls/sample-data.ts` | used while GAMLS is not configured |
 
-Both feeds are queried in parallel, merged, and **de-duplicated by address** (border properties are
-often listed in both MLSes). Each provider maps into the shared `Listing` type in `types.ts`.
-Per-MLS IDX disclaimers live in `src/components/listings/MlsDisclaimer.tsx`; confirm the exact wording
-and logo in each data license.
+The provider maps into the shared `Listing` type in `types.ts`.
+The IDX disclaimer lives in `src/components/listings/MlsDisclaimer.tsx`; confirm the exact wording
+and logo in the data license.
+
+## Rentals
+`/rentals` and the Property Management page show live vacancies from **AppFolio**
+(`site.appfolioHost` in `src/lib/site.ts`), the same feed as statelinerentals.net. Nothing to
+sync: whatever is posted in AppFolio appears on the site. MLS rentals are not shown;
+`/properties?transaction=rent` redirects to `/rentals`.
 
 ## Placeholders to replace
 Search the codebase for `TODO`: contact info, address, domain, service-area towns, team, stats,

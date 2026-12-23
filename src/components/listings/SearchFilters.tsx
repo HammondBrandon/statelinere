@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
@@ -7,7 +8,6 @@ import { PROPERTY_TYPES } from "@/lib/mls/types";
 import { cn } from "@/lib/cn";
 
 const PRICE_SALE = [100000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000];
-const PRICE_RENT = [800, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
 
 function money(n: number) {
   return n >= 1000000 ? `$${n / 1000000}M` : n >= 1000 ? `$${n / 1000}K` : `$${n}`;
@@ -20,9 +20,6 @@ export default function SearchFilters({ total, canSort = true }: { total: number
   const [pending, startTransition] = useTransition();
   const [showMore, setShowMore] = useState(false);
   const [q, setQ] = useState(params.get("q") ?? "");
-
-  const transaction = params.get("transaction") ?? "sale";
-  const prices = transaction === "rent" ? PRICE_RENT : PRICE_SALE;
 
   function update(next: Record<string, string | null>) {
     const sp = new URLSearchParams(params.toString());
@@ -41,27 +38,11 @@ export default function SearchFilters({ total, canSort = true }: { total: number
   return (
     <div className={cn("rounded-3xl bg-white p-4 sm:p-5 shadow-lift ring-1 ring-line/60 transition-opacity", pending && "opacity-70")}>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        {/* Buy / Rent toggle */}
-        <div role="radiogroup" aria-label="Buy or rent" className="inline-flex shrink-0 rounded-full bg-cream p-1">
-          {[
-            ["sale", "Buy"],
-            ["rent", "Rent"],
-          ].map(([v, label]) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={transaction === v}
-              onClick={() => update({ transaction: v === "sale" ? null : v, minPrice: null, maxPrice: null })}
-              className={cn(
-                "rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em]",
-                transaction === v ? "bg-teal text-white shadow-soft" : "text-ink-soft hover:text-ink",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {/* Buy / Rent toggle: rentals live on their own page (AppFolio) */}
+        <nav aria-label="Buy or rent" className="inline-flex shrink-0 self-start rounded-full bg-cream p-1 text-xs font-semibold uppercase tracking-[0.16em] lg:self-auto">
+          <span aria-current="page" className="rounded-full bg-teal px-6 py-2.5 text-white shadow-soft">Buy</span>
+          <Link href="/rentals" className="rounded-full px-6 py-2.5 text-ink-soft hover:text-ink">Rent</Link>
+        </nav>
 
         <form
           className="relative flex-1"
@@ -130,11 +111,11 @@ export default function SearchFilters({ total, canSort = true }: { total: number
           </Select>
           <Select label="Min price" value={params.get("minPrice") ?? ""} onChange={(v) => update({ minPrice: v || null })}>
             <option value="">No min</option>
-            {prices.map((p) => <option key={p} value={p}>{money(p)}</option>)}
+            {PRICE_SALE.map((p) => <option key={p} value={p}>{money(p)}</option>)}
           </Select>
           <Select label="Max price" value={params.get("maxPrice") ?? ""} onChange={(v) => update({ maxPrice: v || null })}>
             <option value="">No max</option>
-            {prices.map((p) => <option key={p} value={p}>{money(p)}</option>)}
+            {PRICE_SALE.map((p) => <option key={p} value={p}>{money(p)}</option>)}
           </Select>
           <Select label="Beds" value={params.get("beds") ?? ""} onChange={(v) => update({ beds: v || null })}>
             <option value="">Any</option>
@@ -168,7 +149,7 @@ export default function SearchFilters({ total, canSort = true }: { total: number
               type="button"
               onClick={() => {
                 setQ("");
-                startTransition(() => router.push(transaction === "rent" ? `${pathname}?transaction=rent` : pathname, { scroll: false }));
+                startTransition(() => router.push(pathname, { scroll: false }));
               }}
               className="inline-flex items-center gap-1 text-ink-muted hover:text-ink"
             >

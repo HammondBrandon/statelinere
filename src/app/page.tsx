@@ -19,7 +19,7 @@ import MlsDisclaimer from "@/components/listings/MlsDisclaimer";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
-import { getFeaturedListings, getRentals, liveSources } from "@/lib/mls";
+import { getFeaturedListings, liveSources } from "@/lib/mls";
 import { office, photos, serviceAreas, site, unsplash } from "@/lib/site";
 import { posts, formatPostDate } from "@/lib/journal";
 
@@ -29,7 +29,7 @@ const steps = [
   {
     icon: Search,
     title: "Search Both States",
-    text: "Every Georgia and Alabama listing in one place, so you never miss the home just across the line.",
+    text: "Search homes in Georgia and Alabama from one place, so you never miss the one just across the line.",
   },
   {
     icon: Handshake,
@@ -66,8 +66,8 @@ const testimonials = [
 ];
 
 export default async function HomePage() {
-  const [featured, rentals] = await Promise.all([getFeaturedListings(6), getRentals(3)]);
-  const mlsSources = liveSources([...featured, ...rentals]);
+  const featured = await getFeaturedListings(6);
+  const mlsSources = liveSources(featured);
 
   return (
     <>
@@ -293,16 +293,18 @@ export default async function HomePage() {
             </ul>
             <div className="mt-10 flex flex-wrap gap-3">
               <ButtonLink href="/property-management">Owner Services</ButtonLink>
-              <ButtonLink href="/properties?transaction=rent" variant="outline">Homes for Rent</ButtonLink>
+              <ButtonLink href="/rentals" variant="outline">Available Rentals</ButtonLink>
             </div>
           </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-2">
-            {rentals.slice(0, 2).map((l, i) => (
-              <Reveal key={l.id} delay={i * 120}>
-                <ListingCard listing={l} />
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={120} className="relative aspect-[4/3] overflow-hidden rounded-[2rem]">
+            <Image
+              src={unsplash(photos.bohoLiving, 1200)}
+              alt="Bright, furnished living room"
+              fill
+              sizes="(min-width:1024px) 55vw, 100vw"
+              className="object-cover"
+            />
+          </Reveal>
         </div>
       </section>
 

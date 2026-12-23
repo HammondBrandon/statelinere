@@ -5,18 +5,14 @@ import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
-import ListingCard from "@/components/listings/ListingCard";
-import MlsDisclaimer from "@/components/listings/MlsDisclaimer";
+import AppfolioListings from "@/components/rentals/AppfolioListings";
 import LeadForm from "@/components/forms/LeadForm";
-import { getRentals, liveSources } from "@/lib/mls";
 import { office, photos, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Property Management",
   description: `${site.pmName}: full-service rental management for owners and quality rental homes for tenants in Georgia and Alabama.`,
 };
-
-export const revalidate = 300;
 
 const ownerServices = [
   { icon: Megaphone, title: "Marketing & Leasing", text: "Pro photos, syndication to major rental sites, and showings handled for you." },
@@ -34,16 +30,13 @@ const residentLinks = [
   { icon: KeyRound, label: "Owner Portal", href: site.portals.ownerPortal },
 ];
 
-export default async function PropertyManagementPage() {
-  const rentals = await getRentals(6);
-  const mlsSources = liveSources(rentals);
-
+export default function PropertyManagementPage() {
   return (
     <>
       <PageHero image={photos.bohoLiving} eyebrow={site.pmName} title="Property Management" script="handled with care">
         <div className="flex flex-wrap justify-center gap-3">
           <ButtonLink href="#owners" variant="white">For Owners</ButtonLink>
-          <ButtonLink href="#rentals" variant="outline-light">Homes for Rent</ButtonLink>
+          <ButtonLink href="#rentals" variant="outline-light">Available Rentals</ButtonLink>
         </div>
       </PageHero>
 
@@ -89,20 +82,12 @@ export default async function PropertyManagementPage() {
 
       <section id="rentals" className="scroll-mt-24 bg-teal-mist py-24">
         <div className="container-x">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-            <Reveal>
-              <SectionHeading align="left" eyebrow="For renters" title="Available Rentals" script="ready when you are" />
-            </Reveal>
-            <ButtonLink href="/properties?transaction=rent" variant="outline">See All Rentals</ButtonLink>
+          <Reveal>
+            <SectionHeading align="left" eyebrow="For renters" title="Available Rentals" script="ready when you are" />
+          </Reveal>
+          <div className="mt-12">
+            <AppfolioListings />
           </div>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {rentals.map((l) => <ListingCard key={l.id} listing={l} />)}
-          </div>
-          {mlsSources.length > 0 && (
-            <div className="mt-10">
-              <MlsDisclaimer sources={mlsSources} />
-            </div>
-          )}
         </div>
       </section>
 

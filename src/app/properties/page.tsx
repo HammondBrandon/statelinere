@@ -11,9 +11,9 @@ import { searchListings, PROPERTY_TYPES, type ListingSearch, type PropertyType, 
 import { photos } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Homes for Sale & Rent in Georgia and Alabama",
+  title: "Homes for Sale in Georgia and Alabama",
   description:
-    "Search every Georgia MLS and Alabama MLS listing in one place: homes, land, farms, and rentals on both sides of the state line.",
+    "Search Georgia MLS listings: homes, land, and farms on both sides of the state line.",
 };
 
 // Never cached: search results come live from the MLS on every request (as on Journey).
@@ -37,7 +37,7 @@ function parseSearch(sp: Record<string, string | string[] | undefined>): Listing
   return {
     q: one(sp.q)?.slice(0, 120),
     state: state === "GA" || state === "AL" ? state : undefined,
-    transaction: one(sp.transaction) === "rent" ? "rent" : "sale",
+    transaction: "sale",
     type: PROPERTY_TYPES.includes(type as PropertyType) ? (type as PropertyType) : undefined,
     minPrice: num(one(sp.minPrice)),
     maxPrice: num(one(sp.maxPrice)),
@@ -54,9 +54,10 @@ function parseSearch(sp: Record<string, string | string[] | undefined>): Listing
 
 export default async function PropertiesPage({ searchParams }: PageProps<"/properties">) {
   const sp = await searchParams;
+  // Rentals come from AppFolio, not the MLS. Covers old /properties?transaction=rent links.
+  if (one(sp.transaction) === "rent") redirect("/rentals");
   const search = parseSearch(sp);
   const result = await searchListings(search);
-  const isRent = search.transaction === "rent";
 
   const pageHref = (p: number) => {
     const q = new URLSearchParams();
@@ -80,9 +81,9 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
     <>
       <PageHero
         short
-        image={isRent ? photos.bohoLiving : photos.porchHome}
-        eyebrow="Georgia MLS · Alabama MLS"
-        title={isRent ? "Homes for Rent" : "Find a Home"}
+        image={photos.porchHome}
+        eyebrow="Georgia MLS"
+        title="Find a Home"
         script="on both sides of the line"
       />
 
@@ -102,7 +103,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
             <div className="mt-10 rounded-3xl bg-white p-12 text-center shadow-soft">
               <p className="font-display text-3xl uppercase tracking-wide text-ink">No homes match those filters</p>
               <p className="mt-3">Try widening your price range or searching both states.</p>
-              <Link href={isRent ? "/properties?transaction=rent" : "/properties"} className="mt-6 inline-block font-semibold text-teal-deep underline underline-offset-4">
+              <Link href="/properties" className="mt-6 inline-block font-semibold text-teal-deep underline underline-offset-4">
                 Clear all filters
               </Link>
             </div>

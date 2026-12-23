@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-/** Brickly-style search bar that sits in the hero and hands off to /properties. */
+/** Brickly-style search bar that sits in the hero and hands off to /properties (or /rentals). */
 export default function QuickSearch() {
   const router = useRouter();
   const [mode, setMode] = useState<"sale" | "rent">("sale");
@@ -14,8 +14,11 @@ export default function QuickSearch() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (mode === "rent") {
+      router.push("/rentals");
+      return;
+    }
     const sp = new URLSearchParams();
-    if (mode === "rent") sp.set("transaction", "rent");
     if (q.trim()) sp.set("q", q.trim());
     if (state) sp.set("state", state);
     router.push(`/properties${sp.size ? `?${sp}` : ""}`);
@@ -49,6 +52,9 @@ export default function QuickSearch() {
         onSubmit={submit}
         className="flex flex-col gap-2 rounded-2xl rounded-tl-none bg-white p-2.5 shadow-lift sm:flex-row sm:items-center"
       >
+        {mode === "rent" ? (
+          <p className="flex-1 px-4 py-3.5 text-ink">Browse available rentals and apply online.</p>
+        ) : (<>
         <label htmlFor="hero-q" className="sr-only">City, ZIP, address, or MLS#</label>
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
@@ -71,11 +77,12 @@ export default function QuickSearch() {
           <option value="GA">Georgia</option>
           <option value="AL">Alabama</option>
         </select>
+        </>)}
         <button
           type="submit"
           className="rounded-xl bg-sun px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ink hover:bg-sun-deep"
         >
-          Search Homes
+          {mode === "rent" ? "View Rentals" : "Search Homes"}
         </button>
       </form>
     </div>

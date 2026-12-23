@@ -1,6 +1,6 @@
 import type { Listing, ListingSearch, SortOption } from "./types";
 
-/** In-memory filter used by the sample provider and for merging feeds. */
+/** In-memory filter used by the sample provider and for filters GAMLS can't run. */
 export function matchesSearch(l: Listing, p: ListingSearch): boolean {
   if (p.state && l.address.state !== p.state) return false;
   if (p.transaction && l.transaction !== p.transaction) return false;
@@ -41,20 +41,4 @@ export function sortListings(list: Listing[], sort: SortOption = "newest"): List
     default:
       return copy.sort((a, b) => (a.daysOnMarket ?? 0) - (b.daysOnMarket ?? 0));
   }
-}
-
-/**
- * Properties near the state line are often listed in BOTH MLSes.
- * Keep the first copy of each street address + zip.
- */
-export function dedupeAcrossFeeds(list: Listing[]): Listing[] {
-  const seen = new Set<string>();
-  return list.filter((l) => {
-    const key = `${l.address.street}|${l.address.unit ?? ""}|${l.address.zip}`
-      .toLowerCase()
-      .replace(/[^a-z0-9|]/g, "");
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
