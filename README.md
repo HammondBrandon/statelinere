@@ -42,6 +42,6 @@ sync: whatever is posted in AppFolio appears on the site. MLS rentals are not sh
 `/properties?transaction=rent` redirects to `/rentals`.
 
 ## Placeholders to replace
-Search the codebase for `TODO`: contact info, address, domain, service-area towns, team, stats,
-testimonials, journal posts, portal links (tenant/owner/apply/pay), and privacy policy.
+See `TODO.md` for the launch checklist and what is still needed from the client. Code spots are
+marked `TODO`.
 Photos are Unsplash placeholders (`src/lib/site.ts`, `src/lib/journal.ts`, sample data).

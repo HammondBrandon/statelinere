@@ -27,8 +27,8 @@ export const site = {
     state: "GA",
     zip: "30108",
   },
-  // TODO: published for the rentals office only; confirm they apply to sales too.
-  hours: [
+  // Rentals office only. TODO: add sales hours once the client confirms them.
+  pmHours: [
     { days: "Monday – Friday", time: "9:00 AM – 5:00 PM" },
     { days: "Saturday – Sunday", time: "Closed" },
   ],

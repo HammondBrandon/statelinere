@@ -44,8 +44,8 @@ export default function ContactPage() {
             <div className="flex items-start gap-4 rounded-3xl bg-white p-6 ring-1 ring-line/60">
               <Clock className="mt-0.5 h-5 w-5 text-teal" aria-hidden />
               <div>
-                <span className="field-label !mb-1">Hours</span>
-                {site.hours.map((h) => (
+                <span className="field-label !mb-1">Rentals office hours</span>
+                {site.pmHours.map((h) => (
                   <p key={h.days} className="text-ink">{h.days}: {h.time}</p>
                 ))}
               </div>
