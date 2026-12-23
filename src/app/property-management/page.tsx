@@ -117,6 +117,7 @@ export default function PropertyManagementPage() {
           </Reveal>
           <Reveal delay={120} className="rounded-3xl bg-cream p-7 sm:p-10">
             <LeadForm
+              inbox="pm"
               topic="owner"
               topics={["owner", "renting", "maintenance"]}
               showAddress

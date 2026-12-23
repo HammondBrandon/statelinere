@@ -17,7 +17,7 @@ const buySteps = [
   ["Get pre-approved", "We'll introduce you to trusted local lenders, including USDA, VA, and first-time buyer programs."],
   ["Pick your side of the line", "We compare taxes, schools, commutes, and lifestyle in Georgia and Alabama side by side."],
   ["Tour & make an offer", "We tour with you, share real comps, and write a strong, clean offer."],
-  ["Inspections & appraisal", "We coordinate inspectors and negotiate repairs so there are no surprises."],
+  ["Inspections & appraisal", "We help coordinate inspectors and negotiate repairs so there are no surprises."],
   ["Close & celebrate", "Attorney closings in Georgia, title closings in Alabama. We know both."],
 ];
 

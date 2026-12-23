@@ -5,6 +5,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { office, site } from "@/lib/site";
+import { team, teamGroupPhoto } from "@/lib/team";
 
 const officeGallery = [
   { src: office.loungeWithSign, alt: "Client lounge with leather sofas" },
@@ -17,14 +18,6 @@ export const metadata: Metadata = {
   title: "About Us",
   description: `Meet ${site.name}, a locally owned real estate and property management team serving Georgia and Alabama.`,
 };
-
-// TODO: replace with the real team (name, role, photo, phone, email, bio)
-const team = [
-  { name: "Team Member", role: "Broker / Owner" },
-  { name: "Team Member", role: "REALTOR®" },
-  { name: "Team Member", role: "REALTOR®" },
-  { name: "Team Member", role: "Property Manager" },
-];
 
 const values = [
   ["Local first", "We live here too. We shop at the same stores and cheer at the same Friday night games."],
@@ -135,14 +128,46 @@ export default function AboutPage() {
           <Reveal>
             <SectionHeading eyebrow="The team" title="Meet the People" script="behind the sunshine" />
           </Reveal>
-          <ul className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal className="mt-14">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[2rem] lg:aspect-[2/1]">
+              <Image
+                src={teamGroupPhoto}
+                alt="The Stateline Realty Co. team standing together beside a lake"
+                fill
+                sizes="(min-width:1280px) 1280px, 100vw"
+                className="object-cover object-[50%_70%]"
+              />
+            </div>
+          </Reveal>
+          <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-5">
             {team.map((m, i) => (
-              <Reveal as="li" key={i} delay={i * 80} className="text-center">
-                <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-sun-soft to-teal-soft">
-                  <Image src="/brand/stateline-realty-co.png" alt="" width={389} height={478} className="h-28 w-auto opacity-60" />
+              <Reveal as="li" key={m.name} delay={(i % 5) * 80} className="text-center">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-cream">
+                  <Image
+                    src={m.photo}
+                    alt={`${m.name}, ${m.role}`}
+                    fill
+                    sizes="(min-width:1024px) 20vw, (min-width:768px) 33vw, 50vw"
+                    className="object-cover"
+                  />
                 </div>
-                <p className="mt-5 font-display text-2xl uppercase tracking-wide text-ink">{m.name}</p>
-                <p className="text-sm text-ink-muted">{m.role}</p>
+                <h3 className="mt-5 font-display text-2xl uppercase tracking-wide text-ink">{m.name}</h3>
+                <p className="text-sm font-semibold text-teal-deep">{m.role}</p>
+                {m.licensed && <p className="mt-1 text-sm text-ink-muted">{m.licensed}</p>}
+                {m.phone && (
+                  <a href={`tel:+1${m.phone.replace(/\D/g, "")}`} className="mt-2 block py-1 text-sm text-ink hover:text-teal">
+                    {m.phone}
+                  </a>
+                )}
+                {m.email && (
+                  <a
+                    href={`mailto:${m.email}`}
+                    aria-label={`Email ${m.name}`}
+                    className="inline-block py-1 text-sm text-ink underline underline-offset-4 hover:text-teal"
+                  >
+                    Email
+                  </a>
+                )}
               </Reveal>
             ))}
           </ul>

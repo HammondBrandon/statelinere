@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { leadSchema, TOPIC_LABELS, type LeadInput, type LeadTopic } from "@/lib/lead-schema";
+import { leadSchema, TOPIC_LABELS, type LeadInbox, type LeadInput, type LeadTopic } from "@/lib/lead-schema";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 export default function LeadForm({
   topic = "general",
   topics,
+  inbox = "sales",
   listingRef,
   showAddress = false,
   submitLabel = "Send Message",
@@ -25,6 +26,8 @@ export default function LeadForm({
   topic?: LeadTopic;
   /** Let the visitor pick from these topics */
   topics?: LeadTopic[];
+  /** Office that receives this form */
+  inbox?: LeadInbox;
   listingRef?: string;
   showAddress?: boolean;
   submitLabel?: string;
@@ -40,7 +43,7 @@ export default function LeadForm({
     formState: { errors },
   } = useForm<LeadInput>({
     resolver: zodResolver(leadSchema),
-    defaultValues: { topic, listingRef, message: defaultMessage ?? "", website: "" },
+    defaultValues: { topic, inbox, listingRef, message: defaultMessage ?? "", website: "" },
   });
 
   async function onSubmit(data: LeadInput) {
@@ -53,7 +56,7 @@ export default function LeadForm({
       });
       if (!res.ok) throw new Error();
       setStatus("sent");
-      reset({ topic, listingRef, message: defaultMessage ?? "", website: "" });
+      reset({ topic, inbox, listingRef, message: defaultMessage ?? "", website: "" });
     } catch {
       setStatus("error");
     }

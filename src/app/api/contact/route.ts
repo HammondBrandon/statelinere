@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { leadSchema, TOPIC_LABELS, PM_TOPICS } from "@/lib/lead-schema";
+import { leadSchema, TOPIC_LABELS } from "@/lib/lead-schema";
 import { site } from "@/lib/site";
 
 const esc = (s: string) =>
@@ -22,10 +22,10 @@ export async function POST(request: NextRequest) {
   // Honeypot filled → pretend success, drop silently.
   if (lead.website) return NextResponse.json({ success: true });
 
-  const isPm = PM_TOPICS.includes(lead.topic);
+  const isPm = lead.inbox === "pm";
   const to = isPm
-    ? process.env.PM_TO_EMAIL ?? process.env.CONTACT_TO_EMAIL ?? site.pmEmail
-    : process.env.CONTACT_TO_EMAIL ?? site.email;
+    ? process.env.PM_TO_EMAIL || site.pmEmail
+    : process.env.CONTACT_TO_EMAIL || site.email;
   const topic = TOPIC_LABELS[lead.topic];
 
   const rows: [string, string | undefined][] = [

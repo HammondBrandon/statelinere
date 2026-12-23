@@ -6,7 +6,6 @@ import {
   KeyRound,
   Handshake,
   ArrowRight,
-  Quote,
   ShieldCheck,
   Wrench,
   Wallet,
@@ -14,6 +13,7 @@ import {
 import QuickSearch from "@/components/home/QuickSearch";
 import PhotoTiles from "@/components/home/PhotoTiles";
 import HeroVideo from "@/components/home/HeroVideo";
+import ClientReviews from "@/components/home/ClientReviews";
 import ListingCard from "@/components/listings/ListingCard";
 import MlsDisclaimer from "@/components/listings/MlsDisclaimer";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -40,28 +40,6 @@ const steps = [
     icon: KeyRound,
     title: "Get Your Keys",
     text: "From offer to closing table, we handle the details so moving day is the only thing on your mind.",
-  },
-];
-
-// TODO: replace with real client reviews (Google / Zillow)
-const testimonials = [
-  {
-    quote:
-      "We were torn between a house in Georgia and one in Alabama. Stateline laid out the taxes, schools, and commute side by side and made the choice easy.",
-    name: "The Parker Family",
-    detail: "Bought in Valley, AL",
-  },
-  {
-    quote:
-      "Our home sold in nine days for over asking. The photos were gorgeous and they kept us in the loop the whole way.",
-    name: "Dana & Chris M.",
-    detail: "Sold in LaGrange, GA",
-  },
-  {
-    quote:
-      "I own four rentals and Stateline Property Management has made them truly hands-off. Statements are clear and tenants are happy.",
-    name: "Robert T.",
-    detail: "Property owner",
   },
 ];
 
@@ -314,18 +292,9 @@ export default async function HomePage() {
           <Reveal>
             <SectionHeading eyebrow="Kind words" title="From Our Neighbors" />
           </Reveal>
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {testimonials.map((t, i) => (
-              <Reveal as="article" key={t.name} delay={i * 120} className="flex flex-col rounded-3xl bg-cream p-8">
-                <Quote className="h-8 w-8 text-sun" aria-hidden />
-                <blockquote className="mt-5 flex-1 text-lg font-light leading-relaxed text-ink">
-                  &ldquo;{t.quote}&rdquo;
-                </blockquote>
-                <p className="mt-6 font-semibold text-ink">{t.name}</p>
-                <p className="text-sm text-ink-muted">{t.detail}</p>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={120} className="mt-10">
+            <ClientReviews />
+          </Reveal>
         </div>
       </section>
 

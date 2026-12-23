@@ -22,7 +22,7 @@ export const site = {
   email: "statelinerealtyco@gmail.com",
   pmEmail: "statelinepropertymanagement@gmail.com",
   address: {
-    street: "118 Wood Aly",
+    street: "118 Wood Alley",
     city: "Bowdon",
     state: "GA",
     zip: "30108",
@@ -34,8 +34,14 @@ export const site = {
   ],
 
   social: {
-    facebook: "https://www.facebook.com/", // TODO
-    instagram: "https://www.instagram.com/", // TODO
+    facebook: "https://www.facebook.com/profile.php?id=61582635617365",
+    instagram: "https://www.instagram.com/statelinerealtyco/",
+  },
+
+  /** Live reviews shown on the homepage */
+  rateMyAgent: {
+    widgetId: "11841",
+    profile: "https://www.ratemyagent.com/real-estate-agency/stateline-realty-co-llc-b03wy2/sales/overview",
   },
 
   /** AppFolio account that hosts the live rental listings (same feed as statelinerentals.net). */
