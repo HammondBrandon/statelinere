@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FacebookIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 import { site, nav, serviceAreas } from "@/lib/site";
 
 export default function Footer() {
@@ -63,11 +64,24 @@ export default function Footer() {
           </div>
           <div className="mt-4 space-y-1 text-sm [overflow-wrap:anywhere]">
             <p><a href={`mailto:${site.email}`} className="text-white hover:text-sun">{site.email}</a></p>
-            <p><a href={`mailto:${site.pmEmail}`} className="text-white hover:text-sun">{site.pmEmail}</a></p>
+            <p><a href={`mailto:${site.pmEmail}`} className="text-white hover:text-sun">{site.pmEmail.split("@")[0]}<wbr />@{site.pmEmail.split("@")[1]}</a></p>
           </div>
-          <div className="mt-6 flex gap-4 text-sm">
-            <a href={site.social.facebook} className="hover:text-sun" target="_blank" rel="noopener noreferrer">Facebook</a>
-            <a href={site.social.instagram} className="hover:text-sun" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <div className="mt-6 flex gap-3">
+            {[
+              { label: "Facebook", href: site.social.facebook, Icon: FacebookIcon },
+              { label: "Instagram", href: site.social.instagram, Icon: InstagramIcon },
+            ].map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${site.name} on ${label}`}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-sun hover:text-ink"
+              >
+                <Icon className="h-5 w-5" />
+              </a>
+            ))}
           </div>
         </div>
       </div>
