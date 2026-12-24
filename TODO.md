@@ -39,9 +39,9 @@ Updated December 23, 2026
 
 ## Needed from the client
 
-- [ ] Portal links (`portals` in `src/lib/site.ts`); Apply Online doesn't go anywhere yet
+- [x] Portal links (`portals` in `src/lib/site.ts`)
   - [x] Pay Rent (uses the Tenant Portal link)
-  - [ ] Apply Online
+  - [x] Apply Online (goes to the rental listings at `/rentals`)
   - [x] Tenant Portal (also used by Maintenance Request)
   - [x] Owner Portal
 - [ ] Joanna Dowda's email (`src/lib/team.ts`)

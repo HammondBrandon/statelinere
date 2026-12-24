@@ -51,12 +51,12 @@ export const site = {
   /** AppFolio account that hosts the live rental listings (same feed as statelinerentals.net). */
   appfolioHost: "statelinepropmgmt.appfolio.com",
 
-  /** AppFolio portal links. TODO: applyOnline still needs a link. */
+  /** AppFolio portal links. Renters apply from a listing, so applyOnline goes to our rentals page. */
   portals: {
     tenantPortal,
     ownerPortal:
       "https://statelinepropmgmt.appfolio.com/oportal/users/log_in?portfolio_uuid=478d1649-ff33-11f1-8fa2-06d5f2478727",
-    applyOnline: "#",
+    applyOnline: "/rentals",
     payRent: tenantPortal,
   },
 } as const;

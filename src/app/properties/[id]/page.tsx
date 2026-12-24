@@ -191,9 +191,9 @@ export default async function ListingPage({ params }: PageProps<"/properties/[id
                 />
               </div>
               {isRent && (
-                <a href={site.portals.applyOnline} className="mt-5 block rounded-full bg-sun py-3.5 text-center text-xs font-semibold uppercase tracking-[0.16em] text-ink hover:bg-sun-deep">
+                <Link href={site.portals.applyOnline} className="mt-5 block rounded-full bg-sun py-3.5 text-center text-xs font-semibold uppercase tracking-[0.16em] text-ink hover:bg-sun-deep">
                   Apply Online
-                </a>
+                </Link>
               )}
             </div>
           </aside>
