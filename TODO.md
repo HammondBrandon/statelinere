@@ -39,11 +39,11 @@ Updated December 23, 2026
 
 ## Needed from the client
 
-- [ ] Portal links (`portals` in `src/lib/site.ts`); these buttons don't go anywhere yet
-  - [ ] Pay Rent
+- [ ] Portal links (`portals` in `src/lib/site.ts`); Apply Online doesn't go anywhere yet
+  - [x] Pay Rent (uses the Tenant Portal link)
   - [ ] Apply Online
-  - [ ] Tenant Portal (also used by Maintenance Request)
-  - [ ] Owner Portal
+  - [x] Tenant Portal (also used by Maintenance Request)
+  - [x] Owner Portal
 - [ ] Joanna Dowda's email (`src/lib/team.ts`)
 - [ ] Sales office hours; the Contact page shows only the rentals office hours for now
 - [ ] Confirm the towns and counties served (`serviceAreas` in `src/lib/site.ts`)

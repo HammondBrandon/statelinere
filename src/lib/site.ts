@@ -5,6 +5,10 @@
  * Change it here and it updates the header, footer, contact page, schema, etc.
  */
 
+/** AppFolio tenant login. Tenants pay rent and request maintenance after signing in. */
+const tenantPortal =
+  "https://account.appfolio.com/realms/foliospace/protocol/openid-connect/auth?activation_state&client_id=client-e99aafee-f4a1-4437-905b-965425c83629&portfolio_uuid=478d1649-ff33-11f1-8fa2-06d5f2478727&redirect_uri=https%3A%2F%2Fstatelinepropmgmt.appfolio.com%2Fconnect%2Fusers%2Foauth%2Fcallback&response_type=code&scope=openid&session_timed_out=false&state";
+
 export const site = {
   name: "Stateline Realty Co.",
   shortName: "Stateline",
@@ -47,12 +51,13 @@ export const site = {
   /** AppFolio account that hosts the live rental listings (same feed as statelinerentals.net). */
   appfolioHost: "statelinepropmgmt.appfolio.com",
 
-  /** Tenant / owner portal links (e.g. AppFolio, Buildium, Rentvine). TODO */
+  /** AppFolio portal links. TODO: applyOnline still needs a link. */
   portals: {
-    tenantPortal: "#",
-    ownerPortal: "#",
+    tenantPortal,
+    ownerPortal:
+      "https://statelinepropmgmt.appfolio.com/oportal/users/log_in?portfolio_uuid=478d1649-ff33-11f1-8fa2-06d5f2478727",
     applyOnline: "#",
-    payRent: "#",
+    payRent: tenantPortal,
   },
 } as const;
 

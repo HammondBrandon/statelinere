@@ -46,7 +46,7 @@ export default function PropertyManagementPage() {
           <ul className="grid grid-cols-2 gap-3 rounded-3xl bg-white p-3 shadow-lift ring-1 ring-line/60 md:grid-cols-4">
             {residentLinks.map((r) => (
               <li key={r.label}>
-                <a href={r.href} className="flex flex-col items-center gap-2 rounded-2xl px-3 py-5 text-center text-sm font-semibold text-ink hover:bg-teal-mist sm:flex-row sm:justify-center">
+                <a href={r.href} {...(r.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className="flex flex-col items-center gap-2 rounded-2xl px-3 py-5 text-center text-sm font-semibold text-ink hover:bg-teal-mist sm:flex-row sm:justify-center">
                   <r.icon className="h-5 w-5 text-teal" aria-hidden /> {r.label}
                 </a>
               </li>

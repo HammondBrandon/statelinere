@@ -46,8 +46,8 @@ export default function Footer() {
             ))}
             <li><Link href="/rentals" className="hover:text-sun">Available Rentals</Link></li>
             <li><Link href="/sell#valuation" className="hover:text-sun">What&apos;s My Home Worth?</Link></li>
-            <li><a href={site.portals.tenantPortal} className="hover:text-sun">Tenant Portal</a></li>
-            <li><a href={site.portals.ownerPortal} className="hover:text-sun">Owner Portal</a></li>
+            <li><a href={site.portals.tenantPortal} target="_blank" rel="noopener noreferrer" className="hover:text-sun">Tenant Portal</a></li>
+            <li><a href={site.portals.ownerPortal} target="_blank" rel="noopener noreferrer" className="hover:text-sun">Owner Portal</a></li>
           </ul>
         </div>
 
