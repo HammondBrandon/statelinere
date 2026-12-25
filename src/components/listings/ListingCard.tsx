@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { BedDouble, Bath, Ruler, Trees } from "lucide-react";
 import type { Listing } from "@/lib/mls";
 import { formatPrice, formatAddressLine2 } from "@/lib/mls";
 import { unsplash } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import ListingImage from "./ListingImage";
 
 const statusTone: Record<string, string> = {
   Active: "bg-white text-ink",
@@ -24,14 +24,14 @@ export default function ListingCard({ listing, priority = false }: { listing: Li
     <article className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-line/70 transition-shadow duration-300 hover:shadow-lift">
       <div className="relative aspect-[4/3] overflow-hidden bg-sand">
         {cover && (
-          <Image
+          <ListingImage
             src={unsplash(cover, 900)}
             alt={`${l.address.street}, ${l.address.city}`}
             fill
             sizes="(min-width:1280px) 400px, (min-width:768px) 50vw, 100vw"
             className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             preload={priority}
-            // MLS cover photos come through a redirect route; the CDN serves them pre-sized.
+            // Fallback when the cover wasn't looked up: this route redirects to the photo.
             unoptimized={cover.startsWith("/api/")}
           />
         )}

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Grid2x2, X } from "lucide-react";
 import { unsplash } from "@/lib/site";
+import ListingImage from "./ListingImage";
 
 export default function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
   const [index, setIndex] = useState<number | null>(null);
@@ -41,7 +41,7 @@ export default function PhotoGallery({ photos, alt }: { photos: string[]; alt: s
           className="relative aspect-[4/3] md:aspect-auto md:col-span-2 md:row-span-2 overflow-hidden"
           aria-label="Open photo 1"
         >
-          <Image src={unsplash(photos[0], 1600)} alt={alt} fill preload unoptimized={photos[0].startsWith("/api/")} sizes="(min-width:768px) 50vw, 100vw" className="object-cover hover:scale-[1.02] transition-transform duration-700" />
+          <ListingImage src={unsplash(photos[0], 1600)} alt={alt} fill preload unoptimized={photos[0].startsWith("/api/")} sizes="(min-width:1280px) 640px, (min-width:768px) 50vw, 100vw" className="object-cover hover:scale-[1.02] transition-transform duration-700" />
         </button>
         {side.map((p, i) => (
           <button
@@ -51,7 +51,7 @@ export default function PhotoGallery({ photos, alt }: { photos: string[]; alt: s
             className="relative hidden md:block overflow-hidden"
             aria-label={`Open photo ${i + 2}`}
           >
-            <Image src={unsplash(p, 800)} alt="" fill sizes="25vw" className="object-cover hover:scale-[1.03] transition-transform duration-700" />
+            <ListingImage src={unsplash(p, 800)} alt="" fill sizes="(min-width:1280px) 320px, 25vw" className="object-cover hover:scale-[1.03] transition-transform duration-700" />
           </button>
         ))}
         <button
@@ -72,7 +72,7 @@ export default function PhotoGallery({ photos, alt }: { photos: string[]; alt: s
             <ChevronLeft className="h-9 w-9" />
           </button>
           <div className="relative h-[80vh] w-[92vw] max-w-6xl">
-            <Image src={unsplash(photos[index], 2000)} alt={`${alt} — photo ${index + 1}`} fill sizes="92vw" className="object-contain" />
+            <ListingImage src={unsplash(photos[index], 2000)} alt={`${alt} — photo ${index + 1}`} fill sizes="(min-width:1280px) 1152px, 92vw" className="object-contain" />
           </div>
           <button type="button" onClick={() => go(1)} className="absolute right-2 sm:right-6 p-3 text-white" aria-label="Next photo">
             <ChevronRight className="h-9 w-9" />
